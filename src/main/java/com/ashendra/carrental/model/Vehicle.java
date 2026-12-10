@@ -29,24 +29,59 @@ public abstract class Vehicle {
         return dailyRate() * days;
     }
 
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
+    public Long getId() {
+        return id;
+    }
 
-    public String getRegistration() { return registration; }
-    public void setRegistration(String registration) { this.registration = registration; }
+    public void setId(Long id) {
+        this.id = id;
+    }
 
-    public String getMake() { return make; }
-    public void setMake(String make) { this.make = make; }
+    public String getRegistration() {
+        return registration;
+    }
 
-    public String getModel() { return model; }
-    public void setModel(String model) { this.model = model; }
+    public void setRegistration(String registration) {
+        this.registration = registration;
+    }
 
-    public Long getBranchId() { return branchId; }
-    public void setBranchId(Long branchId) { this.branchId = branchId; }
+    public String getMake() {
+        return make;
+    }
 
-    public int getOdometerKm() { return odometerKm; }
-    public void setOdometerKm(int odometerKm) { this.odometerKm = odometerKm; }
+    public void setMake(String make) {
+        this.make = make;
+    }
 
-    public double getBaseDailyRate() { return baseDailyRate; }
-    public void setBaseDailyRate(double baseDailyRate) { this.baseDailyRate = baseDailyRate; }
+    public String getModel() {
+        return model;
+    }
+
+    public void setModel(String model) {
+        this.model = model;
+    }
+
+    public Long getBranchId() {
+        return branchId;
+    }
+
+    public void setBranchId(Long branchId) {
+        this.branchId = branchId;
+    }
+
+    public int getOdometerKm() {
+        return odometerKm;
+    }
+
+    public void setOdometerKm(int odometerKm) {
+        this.odometerKm = odometerKm;
+    }
+
+    public double getBaseDailyRate() {
+        return baseDailyRate;
+    }
+
+    public void setBaseDailyRate(double baseDailyRate) {
+        this.baseDailyRate = baseDailyRate;
+    }
 }

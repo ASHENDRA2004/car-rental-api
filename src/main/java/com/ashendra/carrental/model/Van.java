@@ -24,6 +24,11 @@ public class Van extends Vehicle {
         return "VAN";
     }
 
-    public double getLoadCapacityKg() { return loadCapacityKg; }
-    public void setLoadCapacityKg(double loadCapacityKg) { this.loadCapacityKg = loadCapacityKg; }
+    public double getLoadCapacityKg() {
+        return loadCapacityKg;
+    }
+
+    public void setLoadCapacityKg(double loadCapacityKg) {
+        this.loadCapacityKg = loadCapacityKg;
+    }
 }

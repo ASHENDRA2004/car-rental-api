@@ -26,6 +26,11 @@ public class Car extends Vehicle {
         return "CAR";
     }
 
-    public int getSeats() { return seats; }
-    public void setSeats(int seats) { this.seats = seats; }
+    public int getSeats() {
+        return seats;
+    }
+
+    public void setSeats(int seats) {
+        this.seats = seats;
+    }
 }

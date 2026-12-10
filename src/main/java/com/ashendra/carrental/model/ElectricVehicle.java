@@ -22,6 +22,11 @@ public class ElectricVehicle extends Vehicle {
         return "ELECTRIC";
     }
 
-    public int getBatteryRangeKm() { return batteryRangeKm; }
-    public void setBatteryRangeKm(int batteryRangeKm) { this.batteryRangeKm = batteryRangeKm; }
+    public int getBatteryRangeKm() {
+        return batteryRangeKm;
+    }
+
+    public void setBatteryRangeKm(int batteryRangeKm) {
+        this.batteryRangeKm = batteryRangeKm;
+    }
 }
