@@ -2,7 +2,7 @@ package com.ashendra.carrental.model;
 
 import java.time.LocalDate;
 
-public class Rental {
+public class Rental implements Identifiable {
 
     private Long id;
     private Long customerId;

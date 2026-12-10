@@ -1,6 +1,6 @@
 package com.ashendra.carrental.model;
 
-public class Customer {
+public class Customer implements Identifiable {
 
     private Long id;
     private String name;

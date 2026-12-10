@@ -1,6 +1,6 @@
 package com.ashendra.carrental.model;
 
-public abstract class Vehicle {
+public abstract class Vehicle implements Identifiable {
 
     private Long id;
     private String registration;

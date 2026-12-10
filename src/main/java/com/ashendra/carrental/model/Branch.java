@@ -1,6 +1,6 @@
 package com.ashendra.carrental.model;
 
-public class Branch {
+public class Branch implements Identifiable {
 
     private Long id;
     private String name;
