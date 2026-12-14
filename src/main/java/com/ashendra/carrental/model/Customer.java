@@ -8,6 +8,9 @@ public class Customer implements Identifiable {
     private String phone;
     private String licenceNumber;
 
+    public Customer() {
+    }
+
     public Customer(Long id, String name, String email, String phone, String licenceNumber) {
         this.id = id;
         this.name = name;
