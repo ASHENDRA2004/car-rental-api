@@ -7,6 +7,9 @@ public class Branch implements Identifiable {
     private String city;
     private String address;
 
+    public Branch() {
+    }
+
     public Branch(Long id, String name, String city, String address) {
         this.id = id;
         this.name = name;
