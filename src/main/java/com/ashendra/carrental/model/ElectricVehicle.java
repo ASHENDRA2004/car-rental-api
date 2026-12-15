@@ -6,6 +6,9 @@ public class ElectricVehicle extends Vehicle {
 
     private int batteryRangeKm;
 
+    public ElectricVehicle() {
+    }
+
     public ElectricVehicle(Long id, String registration, String make, String model,
                            Long branchId, int odometerKm, double baseDailyRate, int batteryRangeKm) {
         super(id, registration, make, model, branchId, odometerKm, baseDailyRate);

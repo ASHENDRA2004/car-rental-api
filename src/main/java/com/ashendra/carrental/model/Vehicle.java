@@ -1,5 +1,14 @@
 package com.ashendra.carrental.model;
 
+import com.fasterxml.jackson.annotation.JsonSubTypes;
+import com.fasterxml.jackson.annotation.JsonTypeInfo;
+
+@JsonTypeInfo(use = JsonTypeInfo.Id.NAME, include = JsonTypeInfo.As.EXISTING_PROPERTY, property = "type")
+@JsonSubTypes({
+        @JsonSubTypes.Type(value = Car.class, name = "CAR"),
+        @JsonSubTypes.Type(value = Van.class, name = "VAN"),
+        @JsonSubTypes.Type(value = ElectricVehicle.class, name = "ELECTRIC")
+})
 public abstract class Vehicle implements Identifiable {
 
     private Long id;
@@ -9,6 +18,9 @@ public abstract class Vehicle implements Identifiable {
     private Long branchId;
     private int odometerKm;
     private double baseDailyRate;
+
+    protected Vehicle() {
+    }
 
     public Vehicle(Long id, String registration, String make, String model,
                    Long branchId, int odometerKm, double baseDailyRate) {

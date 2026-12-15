@@ -7,6 +7,9 @@ public class Car extends Vehicle {
 
     private int seats;
 
+    public Car() {
+    }
+
     public Car(Long id, String registration, String make, String model,
                Long branchId, int odometerKm, double baseDailyRate, int seats) {
         super(id, registration, make, model, branchId, odometerKm, baseDailyRate);

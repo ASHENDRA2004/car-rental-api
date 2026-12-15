@@ -7,6 +7,9 @@ public class Van extends Vehicle {
 
     private double loadCapacityKg;
 
+    public Van() {
+    }
+
     public Van(Long id, String registration, String make, String model,
                Long branchId, int odometerKm, double baseDailyRate, double loadCapacityKg) {
         super(id, registration, make, model, branchId, odometerKm, baseDailyRate);
