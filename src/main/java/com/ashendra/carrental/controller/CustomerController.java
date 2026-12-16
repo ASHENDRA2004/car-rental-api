@@ -1,7 +1,9 @@
 package com.ashendra.carrental.controller;
 
 import com.ashendra.carrental.model.Customer;
+import com.ashendra.carrental.model.Rental;
 import com.ashendra.carrental.service.CustomerService;
+import com.ashendra.carrental.service.RentalService;
 import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -21,9 +23,11 @@ import java.util.List;
 public class CustomerController {
 
     private final CustomerService customerService;
+    private final RentalService rentalService;
 
-    public CustomerController(CustomerService customerService) {
+    public CustomerController(CustomerService customerService, RentalService rentalService) {
         this.customerService = customerService;
+        this.rentalService = rentalService;
     }
 
     @Operation(summary = "Get all customers")
@@ -36,6 +40,12 @@ public class CustomerController {
     @GetMapping("/{id}")
     public Customer getById(@PathVariable Long id) {
         return customerService.getById(id);
+    }
+
+    @Operation(summary = "Get all rentals of a customer")
+    @GetMapping("/{id}/rentals")
+    public List<Rental> getRentals(@PathVariable Long id) {
+        return rentalService.getByCustomer(id);
     }
 
     @Operation(summary = "Create a new customer")
