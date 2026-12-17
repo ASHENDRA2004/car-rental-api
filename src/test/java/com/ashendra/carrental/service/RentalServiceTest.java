@@ -1,0 +1,108 @@
+package com.ashendra.carrental.service;
+
+import com.ashendra.carrental.exception.BadRequestException;
+import com.ashendra.carrental.exception.ConflictException;
+import com.ashendra.carrental.exception.NotFoundException;
+import com.ashendra.carrental.model.Car;
+import com.ashendra.carrental.model.RentRequest;
+import com.ashendra.carrental.model.Rental;
+import com.ashendra.carrental.repository.CustomerRepository;
+import com.ashendra.carrental.repository.RentalRepository;
+import com.ashendra.carrental.repository.VehicleRepository;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import java.time.Clock;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.util.List;
+import java.util.Optional;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+@ExtendWith(MockitoExtension.class)
+class RentalServiceTest {
+
+    @Mock
+    private RentalRepository rentalRepository;
+
+    @Mock
+    private CustomerRepository customerRepository;
+
+    @Mock
+    private VehicleRepository vehicleRepository;
+
+    private RentalService rentalService;
+
+    private final Car car = new Car(1L, "AB12 CDE", "Toyota", "Corolla", 1L, 25000, 40.0, 5);
+
+    @BeforeEach
+    void setUp() {
+        Clock fixedClock = Clock.fixed(Instant.parse("2027-01-01T10:00:00Z"), ZoneId.of("UTC"));
+        rentalService = new RentalService(rentalRepository, customerRepository, vehicleRepository, fixedClock);
+    }
+
+    @Test
+    void rentSavesRentalWithCorrectPrice() {
+        when(customerRepository.existsById(1L)).thenReturn(true);
+        when(vehicleRepository.findById(1L)).thenReturn(Optional.of(car));
+        when(rentalRepository.findByVehicleId(1L)).thenReturn(List.of());
+        when(rentalRepository.save(any(Rental.class))).thenAnswer(call -> call.getArgument(0));
+
+        Rental rental = rentalService.rent(new RentRequest(1L, 1L,
+                LocalDate.of(2027, 1, 5), LocalDate.of(2027, 1, 8)));
+
+        assertEquals(120.0, rental.getTotalPrice());
+        assertEquals(25000, rental.getStartOdometerKm());
+    }
+
+    @Test
+    void rentThrowsBadRequestWhenReturnDateIsNotAfterStartDate() {
+        when(customerRepository.existsById(1L)).thenReturn(true);
+        when(vehicleRepository.findById(1L)).thenReturn(Optional.of(car));
+
+        assertThrows(BadRequestException.class, () -> rentalService.rent(new RentRequest(1L, 1L,
+                LocalDate.of(2027, 1, 8), LocalDate.of(2027, 1, 8))));
+        verify(rentalRepository, never()).save(any());
+    }
+
+    @Test
+    void rentThrowsConflictWhenDatesOverlap() {
+        Rental existing = new Rental(9L, 2L, 1L,
+                LocalDate.of(2027, 1, 6), LocalDate.of(2027, 1, 10), 25000, 160.0);
+        when(customerRepository.existsById(1L)).thenReturn(true);
+        when(vehicleRepository.findById(1L)).thenReturn(Optional.of(car));
+        when(rentalRepository.findByVehicleId(1L)).thenReturn(List.of(existing));
+
+        assertThrows(ConflictException.class, () -> rentalService.rent(new RentRequest(1L, 1L,
+                LocalDate.of(2027, 1, 5), LocalDate.of(2027, 1, 8))));
+        verify(rentalRepository, never()).save(any());
+    }
+
+    @Test
+    void rentThrowsNotFoundWhenVehicleDoesNotExist() {
+        when(customerRepository.existsById(1L)).thenReturn(true);
+        when(vehicleRepository.findById(99L)).thenReturn(Optional.empty());
+
+        assertThrows(NotFoundException.class, () -> rentalService.rent(new RentRequest(1L, 99L,
+                LocalDate.of(2027, 1, 5), LocalDate.of(2027, 1, 8))));
+    }
+
+    @Test
+    void rentThrowsBadRequestWhenStartDateIsInThePast() {
+        when(customerRepository.existsById(1L)).thenReturn(true);
+        when(vehicleRepository.findById(1L)).thenReturn(Optional.of(car));
+
+        assertThrows(BadRequestException.class, () -> rentalService.rent(new RentRequest(1L, 1L,
+                LocalDate.of(2026, 12, 20), LocalDate.of(2026, 12, 22))));
+    }
+}

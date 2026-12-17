@@ -1,11 +1,19 @@
 package com.ashendra.carrental.service;
 
+import com.ashendra.carrental.exception.BadRequestException;
+import com.ashendra.carrental.exception.ConflictException;
 import com.ashendra.carrental.exception.NotFoundException;
+import com.ashendra.carrental.model.RentRequest;
 import com.ashendra.carrental.model.Rental;
+import com.ashendra.carrental.model.RentalStatus;
+import com.ashendra.carrental.model.Vehicle;
 import com.ashendra.carrental.repository.CustomerRepository;
 import com.ashendra.carrental.repository.RentalRepository;
+import com.ashendra.carrental.repository.VehicleRepository;
 import org.springframework.stereotype.Service;
 
+import java.time.Clock;
+import java.time.LocalDate;
 import java.util.List;
 
 @Service
@@ -13,10 +21,15 @@ public class RentalService {
 
     private final RentalRepository rentalRepository;
     private final CustomerRepository customerRepository;
+    private final VehicleRepository vehicleRepository;
+    private final Clock clock;
 
-    public RentalService(RentalRepository rentalRepository, CustomerRepository customerRepository) {
+    public RentalService(RentalRepository rentalRepository, CustomerRepository customerRepository,
+                         VehicleRepository vehicleRepository, Clock clock) {
         this.rentalRepository = rentalRepository;
         this.customerRepository = customerRepository;
+        this.vehicleRepository = vehicleRepository;
+        this.clock = clock;
     }
 
     public List<Rental> getAll() {
@@ -33,5 +46,36 @@ public class RentalService {
             throw new NotFoundException("Customer " + customerId + " not found");
         }
         return rentalRepository.findByCustomerId(customerId);
+    }
+
+    public Rental rent(RentRequest request) {
+        if (request.customerId() == null || request.vehicleId() == null
+                || request.startDate() == null || request.endDate() == null) {
+            throw new BadRequestException("customerId, vehicleId, startDate and endDate are required");
+        }
+        if (!customerRepository.existsById(request.customerId())) {
+            throw new NotFoundException("Customer " + request.customerId() + " not found");
+        }
+        Vehicle vehicle = vehicleRepository.findById(request.vehicleId())
+                .orElseThrow(() -> new NotFoundException("Vehicle " + request.vehicleId() + " not found"));
+
+        if (!request.endDate().isAfter(request.startDate())) {
+            throw new BadRequestException("Return date must be after the start date");
+        }
+        if (request.startDate().isBefore(LocalDate.now(clock))) {
+            throw new BadRequestException("Start date cannot be in the past");
+        }
+
+        boolean overlaps = rentalRepository.findByVehicleId(vehicle.getId()).stream()
+                .filter(r -> r.getStatus() == RentalStatus.ACTIVE)
+                .anyMatch(r -> r.overlaps(request.startDate(), request.endDate()));
+        if (overlaps) {
+            throw new ConflictException("Vehicle " + vehicle.getId() + " is already rented for these dates");
+        }
+
+        Rental rental = new Rental(null, request.customerId(), vehicle.getId(),
+                request.startDate(), request.endDate(), vehicle.getOdometerKm(), 0);
+        rental.setTotalPrice(vehicle.calculateRentalCost(rental.getDays()));
+        return rentalRepository.save(rental);
     }
 }
