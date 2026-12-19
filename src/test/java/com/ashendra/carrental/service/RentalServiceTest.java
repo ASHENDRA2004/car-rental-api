@@ -6,6 +6,8 @@ import com.ashendra.carrental.exception.NotFoundException;
 import com.ashendra.carrental.model.Car;
 import com.ashendra.carrental.model.RentRequest;
 import com.ashendra.carrental.model.Rental;
+import com.ashendra.carrental.model.RentalStatus;
+import com.ashendra.carrental.model.ReturnRequest;
 import com.ashendra.carrental.repository.CustomerRepository;
 import com.ashendra.carrental.repository.RentalRepository;
 import com.ashendra.carrental.repository.VehicleRepository;
@@ -104,5 +106,40 @@ class RentalServiceTest {
 
         assertThrows(BadRequestException.class, () -> rentalService.rent(new RentRequest(1L, 1L,
                 LocalDate.of(2026, 12, 20), LocalDate.of(2026, 12, 22))));
+    }
+
+    @Test
+    void returnVehicleMarksRentalReturnedAndUpdatesOdometer() {
+        Rental rental = new Rental(3L, 1L, 1L,
+                LocalDate.of(2027, 1, 5), LocalDate.of(2027, 1, 8), 25000, 120.0);
+        when(rentalRepository.findById(3L)).thenReturn(Optional.of(rental));
+        when(vehicleRepository.findById(1L)).thenReturn(Optional.of(car));
+        when(rentalRepository.save(any(Rental.class))).thenAnswer(call -> call.getArgument(0));
+
+        Rental returned = rentalService.returnVehicle(3L, new ReturnRequest(25400));
+
+        assertEquals(RentalStatus.RETURNED, returned.getStatus());
+        assertEquals(25400, returned.getEndOdometerKm());
+        assertEquals(25400, car.getOdometerKm());
+    }
+
+    @Test
+    void returnVehicleThrowsConflictWhenAlreadyReturned() {
+        Rental rental = new Rental(3L, 1L, 1L,
+                LocalDate.of(2027, 1, 5), LocalDate.of(2027, 1, 8), 25000, 120.0);
+        rental.setStatus(RentalStatus.RETURNED);
+        when(rentalRepository.findById(3L)).thenReturn(Optional.of(rental));
+
+        assertThrows(ConflictException.class, () -> rentalService.returnVehicle(3L, new ReturnRequest(25400)));
+    }
+
+    @Test
+    void returnVehicleThrowsBadRequestWhenEndOdometerIsLowerThanStart() {
+        Rental rental = new Rental(3L, 1L, 1L,
+                LocalDate.of(2027, 1, 5), LocalDate.of(2027, 1, 8), 25000, 120.0);
+        when(rentalRepository.findById(3L)).thenReturn(Optional.of(rental));
+
+        assertThrows(BadRequestException.class, () -> rentalService.returnVehicle(3L, new ReturnRequest(24000)));
+        verify(rentalRepository, never()).save(any());
     }
 }
