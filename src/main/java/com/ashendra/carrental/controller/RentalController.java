@@ -2,6 +2,7 @@ package com.ashendra.carrental.controller;
 
 import com.ashendra.carrental.model.RentRequest;
 import com.ashendra.carrental.model.Rental;
+import com.ashendra.carrental.model.ReturnRequest;
 import com.ashendra.carrental.service.RentalService;
 import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.http.HttpStatus;
@@ -9,6 +10,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -42,5 +44,11 @@ public class RentalController {
     public ResponseEntity<Rental> rent(@RequestBody RentRequest request) {
         Rental rental = rentalService.rent(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(rental);
+    }
+
+    @Operation(summary = "Return a rented vehicle")
+    @PutMapping("/{id}/return")
+    public Rental returnVehicle(@PathVariable Long id, @RequestBody ReturnRequest request) {
+        return rentalService.returnVehicle(id, request);
     }
 }
