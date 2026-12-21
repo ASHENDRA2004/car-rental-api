@@ -11,6 +11,7 @@ import com.ashendra.carrental.model.Vehicle;
 import com.ashendra.carrental.repository.CustomerRepository;
 import com.ashendra.carrental.repository.RentalRepository;
 import com.ashendra.carrental.repository.VehicleRepository;
+import com.ashendra.carrental.rule.MileageRule;
 import org.springframework.stereotype.Service;
 
 import java.time.Clock;
@@ -24,13 +25,15 @@ public class RentalService {
     private final CustomerRepository customerRepository;
     private final VehicleRepository vehicleRepository;
     private final Clock clock;
+    private final MileageRule mileageRule;
 
     public RentalService(RentalRepository rentalRepository, CustomerRepository customerRepository,
-                         VehicleRepository vehicleRepository, Clock clock) {
+                         VehicleRepository vehicleRepository, Clock clock, MileageRule mileageRule) {
         this.rentalRepository = rentalRepository;
         this.customerRepository = customerRepository;
         this.vehicleRepository = vehicleRepository;
         this.clock = clock;
+        this.mileageRule = mileageRule;
     }
 
     public List<Rental> getAll() {
@@ -93,6 +96,10 @@ public class RentalService {
                     + rental.getStartOdometerKm() + " km)");
         }
 
+        int kmDriven = request.endOdometerKm() - rental.getStartOdometerKm();
+        double excess = mileageRule.excessCharge(rental.getDays(), kmDriven);
+        rental.setExcessCharge(excess);
+        rental.setTotalPrice(rental.getTotalPrice() + excess);
         rental.setEndOdometerKm(request.endOdometerKm());
         rental.setStatus(RentalStatus.RETURNED);
 

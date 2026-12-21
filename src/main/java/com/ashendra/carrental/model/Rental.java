@@ -13,6 +13,7 @@ public class Rental implements Identifiable {
     private Integer endOdometerKm;
     private RentalStatus status;
     private double totalPrice;
+    private double excessCharge;
 
     public Rental(Long id, Long customerId, Long vehicleId, LocalDate startDate,
                   LocalDate endDate, int startOdometerKm, double totalPrice) {
@@ -105,5 +106,13 @@ public class Rental implements Identifiable {
 
     public void setTotalPrice(double totalPrice) {
         this.totalPrice = totalPrice;
+    }
+
+    public double getExcessCharge() {
+        return excessCharge;
+    }
+
+    public void setExcessCharge(double excessCharge) {
+        this.excessCharge = excessCharge;
     }
 }

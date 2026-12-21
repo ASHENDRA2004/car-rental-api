@@ -11,6 +11,7 @@ import com.ashendra.carrental.model.ReturnRequest;
 import com.ashendra.carrental.repository.CustomerRepository;
 import com.ashendra.carrental.repository.RentalRepository;
 import com.ashendra.carrental.repository.VehicleRepository;
+import com.ashendra.carrental.rule.AllowanceExcessMileageRule;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -50,7 +51,8 @@ class RentalServiceTest {
     @BeforeEach
     void setUp() {
         Clock fixedClock = Clock.fixed(Instant.parse("2027-01-01T10:00:00Z"), ZoneId.of("UTC"));
-        rentalService = new RentalService(rentalRepository, customerRepository, vehicleRepository, fixedClock);
+        rentalService = new RentalService(rentalRepository, customerRepository, vehicleRepository, fixedClock,
+                new AllowanceExcessMileageRule(200, 0.30));
     }
 
     @Test
@@ -141,5 +143,19 @@ class RentalServiceTest {
 
         assertThrows(BadRequestException.class, () -> rentalService.returnVehicle(3L, new ReturnRequest(24000)));
         verify(rentalRepository, never()).save(any());
+    }
+
+    @Test
+    void returnVehicleAddsExcessChargeWhenOverAllowance() {
+        Rental rental = new Rental(3L, 1L, 1L,
+                LocalDate.of(2027, 1, 5), LocalDate.of(2027, 1, 8), 25000, 120.0);
+        when(rentalRepository.findById(3L)).thenReturn(Optional.of(rental));
+        when(vehicleRepository.findById(1L)).thenReturn(Optional.of(car));
+        when(rentalRepository.save(any(Rental.class))).thenAnswer(call -> call.getArgument(0));
+
+        Rental returned = rentalService.returnVehicle(3L, new ReturnRequest(25750));
+
+        assertEquals(45.0, returned.getExcessCharge(), 0.001);
+        assertEquals(165.0, returned.getTotalPrice(), 0.001);
     }
 }
