@@ -1,6 +1,8 @@
 package com.ashendra.carrental.controller;
 
+import com.ashendra.carrental.model.ServiceAlert;
 import com.ashendra.carrental.model.Vehicle;
+import com.ashendra.carrental.service.ServiceAlertService;
 import com.ashendra.carrental.service.VehicleService;
 import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.http.HttpStatus;
@@ -22,9 +24,11 @@ import java.util.List;
 public class VehicleController {
 
     private final VehicleService vehicleService;
+    private final ServiceAlertService serviceAlertService;
 
-    public VehicleController(VehicleService vehicleService) {
+    public VehicleController(VehicleService vehicleService, ServiceAlertService serviceAlertService) {
         this.vehicleService = vehicleService;
+        this.serviceAlertService = serviceAlertService;
     }
 
     @Operation(summary = "Get all vehicles, or search by type (CAR, VAN or ELECTRIC)")
@@ -34,6 +38,12 @@ public class VehicleController {
             return vehicleService.getAll();
         }
         return vehicleService.search(type);
+    }
+
+    @Operation(summary = "Get vehicles that need a service soon")
+    @GetMapping("/service-alerts")
+    public List<ServiceAlert> getServiceAlerts() {
+        return serviceAlertService.getAlerts();
     }
 
     @Operation(summary = "Get a vehicle by id")
