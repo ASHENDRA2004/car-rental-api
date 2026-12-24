@@ -25,6 +25,12 @@ public class VehicleService {
         return vehicleRepository.findAll();
     }
 
+    public List<Vehicle> search(String type) {
+        return vehicleRepository.findAll().stream()
+                .filter(v -> v.getType().equalsIgnoreCase(type))
+                .toList();
+    }
+
     public Vehicle getById(Long id) {
         return vehicleRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Vehicle " + id + " not found"));

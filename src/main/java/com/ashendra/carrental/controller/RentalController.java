@@ -2,6 +2,7 @@ package com.ashendra.carrental.controller;
 
 import com.ashendra.carrental.model.RentRequest;
 import com.ashendra.carrental.model.Rental;
+import com.ashendra.carrental.model.RentalSummary;
 import com.ashendra.carrental.model.ReturnRequest;
 import com.ashendra.carrental.service.RentalService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -31,6 +32,12 @@ public class RentalController {
     @GetMapping
     public List<Rental> getAll() {
         return rentalService.getAll();
+    }
+
+    @Operation(summary = "Get a summary of all rentals")
+    @GetMapping("/summary")
+    public RentalSummary getSummary() {
+        return rentalService.getSummary();
     }
 
     @Operation(summary = "Get a rental by id")

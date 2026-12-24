@@ -7,6 +7,7 @@ import com.ashendra.carrental.model.Car;
 import com.ashendra.carrental.model.RentRequest;
 import com.ashendra.carrental.model.Rental;
 import com.ashendra.carrental.model.RentalStatus;
+import com.ashendra.carrental.model.RentalSummary;
 import com.ashendra.carrental.model.ReturnRequest;
 import com.ashendra.carrental.repository.CustomerRepository;
 import com.ashendra.carrental.repository.RentalRepository;
@@ -157,5 +158,24 @@ class RentalServiceTest {
 
         assertEquals(45.0, returned.getExcessCharge(), 0.001);
         assertEquals(165.0, returned.getTotalPrice(), 0.001);
+    }
+
+    @Test
+    void getSummaryAddsUpAllRentals() {
+        Rental active = new Rental(1L, 1L, 1L,
+                LocalDate.of(2027, 1, 5), LocalDate.of(2027, 1, 8), 25000, 120.0);
+        Rental returned = new Rental(2L, 2L, 1L,
+                LocalDate.of(2027, 1, 10), LocalDate.of(2027, 1, 13), 25000, 165.0);
+        returned.setStatus(RentalStatus.RETURNED);
+        returned.setExcessCharge(45.0);
+        when(rentalRepository.findAll()).thenReturn(List.of(active, returned));
+
+        RentalSummary summary = rentalService.getSummary();
+
+        assertEquals(2, summary.totalRentals());
+        assertEquals(1, summary.activeRentals());
+        assertEquals(1, summary.returnedRentals());
+        assertEquals(285.0, summary.totalIncome(), 0.001);
+        assertEquals(45.0, summary.totalExcessCharges(), 0.001);
     }
 }

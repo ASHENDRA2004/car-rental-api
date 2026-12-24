@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
@@ -26,10 +27,13 @@ public class VehicleController {
         this.vehicleService = vehicleService;
     }
 
-    @Operation(summary = "Get all vehicles")
+    @Operation(summary = "Get all vehicles, or search by type (CAR, VAN or ELECTRIC)")
     @GetMapping
-    public List<Vehicle> getAll() {
-        return vehicleService.getAll();
+    public List<Vehicle> getAll(@RequestParam(required = false) String type) {
+        if (type == null) {
+            return vehicleService.getAll();
+        }
+        return vehicleService.search(type);
     }
 
     @Operation(summary = "Get a vehicle by id")
